@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .container {
+            width: 350px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .task-box {
+            margin-top: 20px;
+        }
+
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            background: #f1f1f1;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: green;
+        }
+
+        .admin-btn {
+            background: green;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Task Manager</h2>
+
+    <div class="section">
+        <h3>Signup</h3>
+        <input id="name" placeholder="Name">
+        <input id="email" placeholder="Email">
+        <input id="password" placeholder="Password">
+        <select id="role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button onclick="signup()">Signup</button>
+    </div>
+
+    <div class="section">
+        <h3>Login</h3>
+        <input id="loginEmail" placeholder="Email">
+        <input id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div class="section">
+        <h3>Create Task</h3>
+        <input id="taskTitle" placeholder="Task Title">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <div class="task-box">
+        <h3>Tasks</h3>
+        <ul id="taskList"></ul>
+    </div>
+
+</div>
+
+<script>
+let currentUser = null;
+
+// Signup
+function signup() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let user = {
+        name: name.value,
+        email: email.value,
+        password: password.value,
+        role: role.value
+    };
+
+    users.push(user);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Signup successful");
+}
+
+// Login
+function login() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let user = users.find(u => 
+        u.email === loginEmail.value && u.password === loginPassword.value
+    );
+
+    if (user) {
+        currentUser = user;
+        alert("Login success: " + user.role);
+        loadTasks();
+    } else {
+        alert("Invalid login");
+    }
+}
+
+// Add Task
+function addTask() {
+    if (!currentUser) {
+        alert("Login first");
+        return;
+    }
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    let task = {
+        title: taskTitle.value,
+        status: "pending",
+        user: currentUser.email
+    };
+
+    tasks.push(task);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    loadTasks();
+    
+}
+
+// Load Tasks
+function loadTasks() {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    taskList.innerHTML = "";
+
+    tasks.forEach((t, index) => {
+        let li = document.createElement("li");
+
+        if (t.status === "completed") {
+            li.classList.add("completed");
+        }
+
+        li.innerText = t.title;
+
+        // Admin button
+        if (currentUser && currentUser.role === "admin") {
+            let btn = document.createElement("button");
+            btn.innerText = "Done";
+            btn.className = "admin-btn";
+            btn.onclick = () => updateTask(index);
+            li.appendChild(btn);
+        }
+
+        taskList.appendChild(li);
+    });
+}
+
+// Update Task
+function updateTask(index) {
+    let tasks = JSON.parse(localStorage.getItem("tasks"));
+
+    tasks[index].status = "completed";
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    loadTasks();
+}
+</script>
+
+</body>
+</html>
